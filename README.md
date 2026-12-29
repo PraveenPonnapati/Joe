@@ -5,7 +5,8 @@ This is the first front-end prototype for the JOVELYN homemade bakery website.
 ## Files
 - `index.html` — page structure and content
 - `css/style.css` — visual design and responsive layout
-- `js/main.js` — mobile navigation, menu filters and demo enquiry form
+- `js/data.js` — products, prices and business details
+- `js/main.js` — themes, catalogue, cart, checkout and forms
 
 ## Run locally
 1. Extract this folder.
@@ -13,11 +14,9 @@ This is the first front-end prototype for the JOVELYN homemade bakery website.
 3. Open `index.html` in a browser, or use the VS Code Live Server extension.
 
 ## Before publishing
-- Replace the sample photos with your own bakery/product photos.
-- Add your real business email, phone/WhatsApp details and service area.
-- Confirm product names, flavours, prices, availability and order lead times.
-- Connect the enquiry form to a backend before collecting customer information.
-- This prototype does not yet include a cart, database, admin panel or payment processing.
+- Edit `js/data.js`: real products, prices, photos, delivery charge, lead time, time slots and contact details. All current values are samples.
+- Set `whatsappNumber` to receive order requests on WhatsApp. While it is empty, forms only show a preview.
+- Not built yet (needs a backend): stored orders, online payment, admin dashboard, order tracking, image upload.
 
 ## Important hosting note
 Use GitHub to store/version the source code. For the live commercial store, deploy to a hosting service suitable for e-commerce rather than GitHub Pages.
