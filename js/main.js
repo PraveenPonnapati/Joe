@@ -8,17 +8,6 @@ const store = {
   set(area, key, value) { try { window[area].setItem(key, value); } catch { /* ignore */ } }
 };
 
-/* Navigation */
-const menuToggle = $("#menuToggle"), mainNav = $("#mainNav");
-function setNav(open) {
-  mainNav.classList.toggle("open", open);
-  menuToggle.setAttribute("aria-expanded", String(open));
-  menuToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-  menuToggle.textContent = open ? "×" : "☰";
-}
-menuToggle.addEventListener("click", () => setNav(!mainNav.classList.contains("open")));
-$$("a", mainNav).forEach((a) => a.addEventListener("click", () => setNav(false)));
-
 /* Colour themes */
 function setTheme(name) {
   if (!["berry", "pista", "cocoa"].includes(name)) name = "berry";
@@ -30,11 +19,16 @@ $$("[data-set-theme]").forEach((b) => b.addEventListener("click", () => setTheme
 setTheme(store.get("localStorage", "jv-theme"));
 
 /* Catalogue, category filter and search */
-let category = "all";
+let category = "all", page = 0;
+const perPage = () => (innerWidth >= 1000 ? 4 : innerWidth >= 700 ? 3 : 2);
 function renderProducts() {
   const q = $("#search").value.trim().toLowerCase();
   const list = PRODUCTS.filter((p) => (category === "all" || p.category === category) && (p.name + " " + p.description).toLowerCase().includes(q));
-  $("#productGrid").replaceChildren(...list.map((p) => {
+  const pages = Math.max(1, Math.ceil(list.length / perPage()));
+  page = (page + pages) % pages;
+  $("#prev").disabled = $("#next").disabled = pages < 2;
+  $("#pageInfo").textContent = `Shelf ${page + 1} of ${pages}.`;
+  $("#productGrid").replaceChildren(...list.slice(page * perPage(), (page + 1) * perPage()).map((p) => {
     const open = () => openProduct(p);
     const photo = el("button", { type: "button", onclick: open, ariaLabel: "View " + p.name }, el("img", { src: p.image, alt: p.name, loading: "lazy" }));
     return el("article", { className: "product-card" + (p.available ? "" : " unavailable") },
@@ -48,10 +42,14 @@ function renderProducts() {
 }
 $$(".filter-btn").forEach((b) => b.addEventListener("click", () => {
   category = b.dataset.filter;
+  page = 0;
   $$(".filter-btn").forEach((x) => { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", String(x === b)); });
   renderProducts();
 }));
-$("#search").addEventListener("input", renderProducts);
+$("#search").addEventListener("input", () => { page = 0; renderProducts(); });
+$("#prev").addEventListener("click", () => { page--; renderProducts(); });
+$("#next").addEventListener("click", () => { page++; renderProducts(); });
+addEventListener("resize", renderProducts);
 
 /* Product details */
 let current;
@@ -203,6 +201,151 @@ if (CONFIG.phone) $("#phoneText").textContent = CONFIG.phone;
 Object.entries(CONFIG.social).filter(([, url]) => url).forEach(([name, url]) => $("#socialLinks").append(el("a", { href: url, target: "_blank", rel: "noopener", textContent: name })));
 if (CONFIG.whatsappNumber) Object.assign($("#whatsapp"), { href: `https://wa.me/${CONFIG.whatsappNumber}`, hidden: false });
 
-$("#year").textContent = new Date().getFullYear();
 renderProducts();
 renderCart();
+
+/* Background music. Browsers block sound until the visitor interacts with the page,
+   so if autoplay is refused the music starts on the first click or key press. */
+const music = $("#bgMusic"), musicToggle = $("#musicToggle");
+music.volume = 0.35;
+let wantMusic = store.get("localStorage", "jv-music") !== "off";
+function showMusicState() {
+  const on = !music.paused;
+  musicToggle.textContent = on ? "🔊" : "🔇";
+  musicToggle.title = on ? "Mute music" : "Unmute music";
+  musicToggle.setAttribute("aria-label", musicToggle.title);
+}
+function playMusic() { if (wantMusic && !document.hidden) music.play().catch(() => {}); }
+music.addEventListener("play", showMusicState);
+music.addEventListener("pause", showMusicState);
+musicToggle.addEventListener("click", () => {
+  wantMusic = music.paused;
+  store.set("localStorage", "jv-music", wantMusic ? "on" : "off");
+  if (wantMusic) playMusic(); else music.pause();
+});
+function firstGesture(e) {
+  if (musicToggle.contains(e.target)) return; // the button handles itself
+  playMusic();
+}
+document.addEventListener("click", firstGesture, { once: true });
+document.addEventListener("keydown", firstGesture, { once: true });
+document.addEventListener("visibilitychange", () => (document.hidden ? music.pause() : playMusic()));
+playMusic();
+
+/* One screen at a time, chosen by the address (#menu, #story ...) */
+const screens = $$(".screen");
+let tap = { x: innerWidth / 2, y: innerHeight / 2 };
+document.addEventListener("pointerdown", (e) => (tap = { x: e.clientX, y: e.clientY }));
+function showScreen(first) {
+  const target = screens.find((s) => "#" + s.id === location.hash) || screens[0];
+  $$("dialog[open]").forEach((d) => d.close());
+  screens.forEach((s) => (s.hidden = s !== target));
+  $$(".dock a").forEach((a) => a.toggleAttribute("aria-current", a.hash === "#" + target.id));
+  if (first === true) return;
+  target.scrollTop = 0;
+  $("h1", target).focus({ preventScroll: true });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // the new room opens like a circle from wherever you tapped
+  const box = $("#stage").getBoundingClientRect(), at = `${tap.x - box.x}px ${tap.y - box.y}px`;
+  target.animate([{ clipPath: `circle(0 at ${at})` }, { clipPath: `circle(160% at ${at})` }], { duration: 550, easing: "ease-in" });
+}
+addEventListener("hashchange", showScreen);
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("dialog[open]")) location.hash = "shop"; });
+showScreen(true);
+
+/* Jo the cupcake */
+const lines = ["Psst... the magic oven lets you build a cake.", "I was baked this morning. Probably.", "Tap the cake counter, the brownies are waving.", "Birthday soon? Let's plan it!", "Stop, that tickles!"];
+let line = 0;
+$("#mascot").addEventListener("click", () => {
+  $("#bubble").textContent = lines[line++ % lines.length];
+  $("#mascot").animate([{ transform: "none" }, { transform: "translateY(-18px) rotate(-12deg)" }, { transform: "rotate(8deg)" }, { transform: "none" }], 500);
+});
+
+/* Cake builder */
+const cakeForm = $("#cakeForm");
+const picked = (name) => $(`input[name=${name}]:checked`, cakeForm);
+const tops = () => $$("input[name=top]:checked", cakeForm).map((i) => i.value);
+let lit = true;
+function drawCake() {
+  const sponge = picked("flavour").dataset.color, icing = picked("frosting").dataset.color;
+  const tiers = Number(picked("tiers").value), top = tops();
+  let svg = '<ellipse cx="150" cy="268" rx="130" ry="14" fill="var(--brown)"/>';
+  let y = 262, w = 220;
+  for (let t = 0; t < tiers; t++, w -= 55) {
+    y -= 52;
+    const x = 150 - w / 2;
+    let drips = "";
+    for (let d = 0; d < w - 20; d += 28) drips += `<rect x="${x + 6 + d}" y="${y + 8}" width="14" height="${14 + ((d / 28) % 3) * 7}" rx="7" fill="${icing}"/>`;
+    svg += `<g class="tier"><rect x="${x}" y="${y}" width="${w}" height="52" rx="8" fill="${sponge}"/><rect x="${x}" y="${y}" width="${w}" height="18" rx="9" fill="${icing}"/>${drips}</g>`;
+  }
+  const topW = w + 55;
+  const spread = (n, i) => 150 - topW / 2 + (topW / (n + 1)) * (i + 1);
+  if (top.includes("Sprinkles")) for (let i = 0; i < 22; i++) svg += `<rect x="${150 - topW / 2 + 8 + ((i * 37) % (topW - 16))}" y="${y + 3 + ((i * 7) % 11)}" width="3" height="9" rx="1.5" fill="${["#d81f4f", "#f4b23c", "#4d7c2a", "#3f66c4"][i % 4]}" transform="rotate(${i * 47} ${150 - topW / 2 + 8 + ((i * 37) % (topW - 16))} ${y + 8})"/>`;
+  if (top.includes("Cherries")) for (let i = 0; i < 4; i++) svg += `<circle cx="${spread(4, i)}" cy="${y - 5}" r="9" fill="#d81f4f"/>`;
+  if (top.includes("Candles")) for (let i = 0; i < 3; i++) {
+    const x = spread(3, i);
+    svg += `<rect x="${x - 3}" y="${y - 36}" width="6" height="36" fill="var(--pop)"/>`;
+    svg += lit ? `<ellipse class="flame" cx="${x}" cy="${y - 45}" rx="5" ry="9" fill="#ff8a1f"/>` : `<path d="M${x} ${y - 40}q8-8 0-16t2-14" stroke="var(--muted)" stroke-width="2" fill="none"/>`;
+  }
+  $("#cake").innerHTML = svg;
+  const message = cakeForm.elements.message.value.trim();
+  if (message) {
+    const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    t.setAttribute("x", 150); t.setAttribute("y", 292); t.setAttribute("text-anchor", "middle"); t.setAttribute("class", "cake-msg");
+    t.textContent = message;
+    $("#cake").append(t);
+  }
+  $("#blow").hidden = !top.includes("Candles");
+  $("#blow").textContent = lit ? "Blow out the candles" : "Light them again";
+}
+cakeForm.addEventListener("input", drawCake);
+$("#blow").addEventListener("click", () => { lit = !lit; drawCake(); if (!lit) toast("Make a wish!"); });
+$("#surprise").addEventListener("click", () => {
+  ["flavour", "frosting", "tiers"].forEach((n) => { const all = $$(`input[name=${n}]`, cakeForm); all[Math.floor(Math.random() * all.length)].checked = true; });
+  $$("input[name=top]", cakeForm).forEach((i) => (i.checked = Math.random() > 0.4));
+  lit = true;
+  drawCake();
+});
+function orderStep(open) {
+  $("#builder").hidden = open;
+  $("#orderStep").hidden = !open;
+  $("#design").scrollTop = 0;
+}
+let builtDesign = "";
+cakeForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = $("#customForm").elements, message = cakeForm.elements.message.value.trim();
+  builtDesign = `${picked("tiers").value}-layer ${picked("flavour").value} cake, ${picked("frosting").value} frosting` +
+    (tops().length ? `, topped with ${tops().join(", ").toLowerCase()}` : "") + (message ? `, message: "${message}"` : "");
+  f.Product.value = "Cake";
+  f.Design.value = builtDesign;
+  $(".result", $("#customForm")).replaceChildren();
+  orderStep(true);
+});
+$("#skip").addEventListener("click", () => {
+  const f = $("#customForm").elements;
+  if (builtDesign && f.Design.value === builtDesign) { f.Design.value = ""; f.Product.value = ""; }
+  orderStep(true);
+});
+$("#back").addEventListener("click", () => orderStep(false));
+drawCake();
+
+/* Recipe book */
+const pages = [
+  ["🥣", "Hello from JOVELYN", "A home bakery idea built around the simple joy of sharing something delicious. We want every order to feel personal."],
+  ["💡", "The idea", "A love for home baking inspires a small business with a big appetite for creating happy moments."],
+  ["🧁", "The first bakes", "Testing recipes, exploring flavours and shaping a menu for everyday cravings and celebrations."],
+  ["🎁", "Made for you", "Building JOVELYN one thoughtful order at a time, with room for your ideas and personal touches."]
+];
+let leaf = 0;
+function showPage(turn) {
+  const [art, title, text] = pages[leaf];
+  $("#pageArt").textContent = art;
+  $("#pageText").replaceChildren(el("h2", { textContent: title }), el("p", { textContent: text }), el("small", { textContent: `Page ${leaf + 1} of ${pages.length}` }));
+  $("#pagePrev").disabled = leaf === 0;
+  $("#pageNext").textContent = leaf === pages.length - 1 ? "Start again" : "Turn the page";
+  if (turn && !matchMedia("(prefers-reduced-motion: reduce)").matches) $(".book").animate([{ transform: "perspective(900px) rotateY(-18deg)" }, { transform: "none" }], 400);
+}
+$("#pageNext").addEventListener("click", () => { leaf = (leaf + 1) % pages.length; showPage(true); });
+$("#pagePrev").addEventListener("click", () => { leaf = Math.max(0, leaf - 1); showPage(true); });
+showPage(false);
