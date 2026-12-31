@@ -216,3 +216,18 @@ dialog::backdrop { background: #2008188c; } dialog h2 { padding-right: 40px; }
 @media (prefers-reduced-motion: reduce) { .ticker-window { overflow-x: auto; } .ticker ul[aria-hidden=true], .ticker button, .road, .steam { display: none; } }
 /* make room for the news strip */
 @media (min-width: 700px) and (max-height: 760px) { .shop-sign p { margin-bottom: 8px; } .thing svg { max-height: 22vh; } .road { height: 26px; flex-shrink: 0; } .road span { font-size: 20px; } .mascot { margin-top: 0; } .mascot button { width: 60px; } #cake { max-height: 46vh; } }
+
+/* ---- Live background: three blurred, low-light photos that crossfade ---- */
+.live-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #2b1520; }
+.live-bg i { position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(6px) brightness(.65); opacity: 0; animation: crossfade 21s ease-in-out infinite; }
+.live-bg i:nth-child(1) { animation-delay: -2.1s; }
+.live-bg i:nth-child(2) { animation-delay: 4.9s; }
+.live-bg i:nth-child(3) { animation-delay: 11.9s; }
+@keyframes crossfade { 0% { opacity: 0; transform: scale(1); } 10%, 33.33% { opacity: 1; } 43.33% { opacity: 0; transform: scale(1.08); } 100% { opacity: 0; transform: scale(1); } }
+/* see-through tints keep the text in front */
+.screen { background: color-mix(in srgb, var(--cream) 70%, transparent); }
+#shop { background: repeating-linear-gradient(90deg, transparent 0 46px, #ffffff0d 46px 92px), color-mix(in srgb, var(--cream) 70%, transparent); }
+.site-header { background: color-mix(in srgb, var(--paper) 88%, transparent); }
+.dock { background: color-mix(in srgb, var(--paper) 88%, transparent); align-self: center; border-radius: 99px; margin: 4px 0; padding: 4px 8px; }
+@media (prefers-reduced-motion: reduce) { .live-bg i:first-child { opacity: 1; } }
+.screen { --muted: color-mix(in srgb, var(--brown) 85%, var(--cream)); }

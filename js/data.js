@@ -30,3 +30,11 @@ const NEWS = [
   "Cakes, cupcakes, cookies and brownies on the counter",
   "Online ordering is opening soon in Hyderabad"
 ];
+
+// Background photos, shown one after another: cake, brownies, cookies.
+// To use your own, put them in the assets folder and write e.g. "assets/cake.jpg".
+const BACKGROUNDS = [
+  IMG("1578985545062-69928b1d9587"),
+  IMG("1606313564200-e75d5e30476c"),
+  IMG("1499636136210-6f4ee915583e")
+];

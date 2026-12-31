@@ -91,3 +91,6 @@ screens.forEach((screen) => {
   screen.append(cherry);
 });
 showScore();
+
+/* Live background */
+$$(".live-bg i").forEach((layer, i) => { if (BACKGROUNDS[i]) layer.style.backgroundImage = `url("${BACKGROUNDS[i]}")`; });
