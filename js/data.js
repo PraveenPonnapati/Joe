@@ -21,3 +21,12 @@ const PRODUCTS = [
   { id: "berry-dessert", name: "Berry dessert cups", category: "other", image: IMG("1488477181946-6428a0291777"), description: "Creamy dessert topped with fresh berries.", sizes: [["Set of 4", 400]], available: true },
   { id: "pastries", name: "Fresh pastry box", category: "other", image: IMG("1555507036-ab1f4038808a"), description: "An assortment of freshly baked pastries.", sizes: [["Box of 6", 480]], available: false }
 ];
+
+// Headlines that scroll across the top. Only list things that are true for your bakery.
+const NEWS = [
+  "Celebrating something? Design your party cake in the magic oven",
+  "Fresh idea: pistachio frosting on a chocolate sponge",
+  "Five cherries are hiding around the shop. Can you find them all?",
+  "Cakes, cupcakes, cookies and brownies on the counter",
+  "Online ordering is opening soon in Hyderabad"
+];

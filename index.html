@@ -24,6 +24,11 @@
     </div>
   </header>
 
+  <div class="ticker">
+    <div class="ticker-window"><div class="ticker-track" id="tickerTrack"></div></div>
+    <button type="button" id="tickerPause" aria-label="Pause news" aria-pressed="false">⏸</button>
+  </div>
+
   <main id="stage">
     <section class="screen" id="shop" aria-label="Shop front">
       <div class="awning" aria-hidden="true"></div>
@@ -199,5 +204,6 @@
   <audio id="bgMusic" src="assets/music.mp3" loop preload="auto"></audio>
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/fx.js"></script>
 </body>
 </html>

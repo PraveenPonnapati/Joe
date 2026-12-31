@@ -7,6 +7,7 @@ This is the first front-end prototype for the JOVELYN homemade bakery website.
 - `css/style.css` — visual design and responsive layout
 - `assets/music.mp3` — background music (replace with your own file, same name)
 - `js/data.js` — products, prices and business details
+- `js/fx.js` — news strip, animations and the cherry hunt
 - `js/main.js` — screen navigation, cake builder, story book, catalogue, cart, checkout, forms and music
 
 ## Run locally

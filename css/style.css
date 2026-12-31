@@ -167,3 +167,52 @@ dialog::backdrop { background: #2008188c; } dialog h2 { padding-right: 40px; }
 /* keep the shop front and builder on one screen */
 @media (max-height: 760px) { .screen { padding-top: 14px; padding-bottom: 10px; } #shop { padding-top: 50px; } fieldset { margin-bottom: 6px; } }
 @media (max-width: 699px) { .shop-sign p { margin-bottom: 8px; font-size: 14px; } .thing { padding: 2px; } .thing svg { max-height: 13vh; } .mascot { margin-top: 6px; } .mascot button { width: 56px; } }
+
+/* ---- Lively extras ---- */
+.ticker { flex: none; display: flex; align-items: center; margin: 0 10px 8px; border-radius: 99px; background: var(--deep); color: var(--on-deep); overflow: hidden; }
+.ticker-window { flex: 1; overflow: hidden; }
+.ticker-track { display: flex; width: max-content; animation: ticker 36s linear infinite; }
+.ticker ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.ticker li { white-space: nowrap; padding: 5px 0; font-size: 14px; font-weight: 600; }
+.ticker li::after { content: "🧁"; margin: 0 22px; }
+.ticker:hover .ticker-track, .ticker.paused .ticker-track { animation-play-state: paused; }
+.ticker button { border: 0; background: none; padding: 4px 14px; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+.bit { position: fixed; pointer-events: none; z-index: 50; font-size: 16px; }
+.sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.sky span { position: absolute; top: 100%; opacity: .28; animation: rise linear infinite; }
+@keyframes rise { to { transform: translateY(-110vh) rotate(360deg); } }
+.lights { position: absolute; top: 40px; left: 0; right: 0; display: flex; justify-content: space-around; pointer-events: none; }
+.lights i { width: 8px; height: 11px; border-radius: 50%; background: var(--pop); box-shadow: 0 0 9px 3px var(--pop); animation: twinkle 1.6s infinite alternate; }
+.lights i:nth-child(3n) { animation-delay: .5s; } .lights i:nth-child(3n+1) { animation-delay: 1s; }
+@keyframes twinkle { to { opacity: .25; box-shadow: none; } }
+.thing { position: relative; }
+.steam { position: absolute; top: -4px; left: 50%; display: flex; gap: 12px; transform: translateX(-50%); pointer-events: none; }
+.steam i { width: 6px; height: 20px; border-radius: 9px; background: var(--muted); opacity: 0; filter: blur(2px); animation: steam 2.4s infinite; }
+.steam i:nth-child(2) { animation-delay: .8s; } .steam i:nth-child(3) { animation-delay: 1.6s; }
+@keyframes steam { 30% { opacity: .5; } to { transform: translateY(-26px) scaleX(2); opacity: 0; } }
+.counter { animation: arrive .6s backwards; } @keyframes arrive { from { transform: translateY(30px); opacity: 0; } }
+.road { position: relative; width: min(900px, 100%); height: 34px; overflow: hidden; }
+.road span { position: absolute; left: -70px; font-size: 26px; display: flex; animation: drive 11s linear infinite; }
+.road em { font-style: normal; transform: scaleX(-1); } .road b { font-size: 16px; align-self: center; }
+@keyframes drive { to { left: 100%; } }
+.balloon { position: absolute; width: 38px; height: 48px; border: 0; padding: 0; border-radius: 50% 50% 48% 48%; background: radial-gradient(circle at 32% 28%, #fff9 0 6px, transparent 7px), var(--c); animation: float 4s ease-in-out infinite alternate; }
+.balloon::after { content: ""; position: absolute; top: 100%; left: 50%; width: 1px; height: 38px; background: var(--muted); }
+.b0 { left: 4%; top: 22%; } .b1 { right: 5%; top: 18%; animation-delay: -2s; } .b2 { left: 8%; bottom: 16%; animation-delay: -1s; }
+@keyframes float { to { transform: translateY(-16px) rotate(6deg); } }
+.mascot button { animation: hello 3s ease-in-out infinite; }
+@keyframes hello { 0%, 80%, 100% { transform: none; } 86% { transform: rotate(-10deg) translateY(-6px); } 93% { transform: rotate(8deg); } }
+.page-art { animation: float 3s ease-in-out infinite alternate; }
+.cherry { position: absolute; z-index: 3; border: 0; background: none; padding: 4px; font-size: 22px; animation: wiggle 2.5s infinite; }
+@keyframes wiggle { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-20deg); } 88% { transform: rotate(18deg); } }
+.at-shop { right: 4%; bottom: 30%; } .at-menu { left: 3%; bottom: 8px; } .at-design { left: 4%; top: 16px; } .at-story { right: 6%; top: 20px; } .at-contact { right: 2%; bottom: 10px; }
+.score { position: absolute; left: 10px; bottom: 6px; z-index: 2; background: var(--paper); border-radius: 99px; padding: 2px 10px; font-size: 13px; font-weight: 700; pointer-events: none; }
+.at-menu { bottom: 40px; }
+.baking { position: absolute; inset: 0; z-index: 8; background: var(--deep); color: var(--on-deep); display: grid; place-content: center; justify-items: center; gap: 10px; font: 22px var(--serif); }
+.baking div { font-size: 80px; animation: hop .4s ease-in-out infinite alternate; }
+.baking i { width: 220px; height: 12px; border-radius: 9px; background: linear-gradient(var(--pop) 0 0) left / 0 100% no-repeat #fff3; animation: fill 1.5s linear forwards; }
+@keyframes fill { to { background-size: 100% 100%; } }
+@media (max-width: 699px) { .balloon { width: 24px; height: 30px; } .balloon::after { height: 22px; } .b0 { left: 3%; top: auto; bottom: 46%; } .b1 { right: 3%; top: auto; bottom: 46%; } .b2 { display: none; } .road { height: 24px; flex-shrink: 0; } .road span { font-size: 18px; } .mascot { margin-top: 0; } .thing svg { max-height: 11.5vh; } .lights { top: 38px; } }
+@media (prefers-reduced-motion: reduce) { .ticker-window { overflow-x: auto; } .ticker ul[aria-hidden=true], .ticker button, .road, .steam { display: none; } }
+/* make room for the news strip */
+@media (min-width: 700px) and (max-height: 760px) { .shop-sign p { margin-bottom: 8px; } .thing svg { max-height: 22vh; } .road { height: 26px; flex-shrink: 0; } .road span { font-size: 20px; } .mascot { margin-top: 0; } .mascot button { width: 60px; } #cake { max-height: 46vh; } }
