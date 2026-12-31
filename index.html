@@ -119,6 +119,25 @@
       <div class="actions"><button type="button" class="button" id="pagePrev">Turn back</button><button type="button" class="button button-dark" id="pageNext">Turn the page</button></div>
     </section>
 
+    <section class="screen" id="deliver" aria-label="Delivery details" hidden>
+      <h1 tabindex="-1">Where should we deliver?</h1>
+      <form class="delivery-form" id="deliveryForm">
+        <div class="fields">
+          <label>Your name<input name="Name" required autocomplete="name"></label>
+          <label>Mobile number<input name="Mobile" type="tel" required pattern="[6-9][0-9]{9}" maxlength="10" title="10-digit Indian mobile number" autocomplete="tel-national"></label>
+          <label class="wide">Delivery address<textarea name="Address" rows="2" required autocomplete="street-address"></textarea></label>
+          <label>Landmark (optional)<input name="Landmark"></label>
+          <label>PIN code<input name="PIN" required inputmode="numeric" pattern="5[0-9]{5}" maxlength="6" title="6-digit PIN code starting with 5"></label>
+          <label>Delivery date<input name="Date" type="date" required></label>
+          <label>Time slot<select name="Slot" required></select></label>
+          <label class="wide">Delivery instructions (optional)<input name="Instructions"></label>
+        </div>
+        <div class="actions"><button class="button button-dark" type="submit">Save delivery details</button></div>
+        <p class="hint">Saved on this device for this visit and filled in at checkout. Nothing is sent until you place an order.</p>
+        <div class="result" role="status"></div>
+      </form>
+    </section>
+
     <section class="screen" id="contact" aria-label="Say hello" hidden>
       <h1 tabindex="-1">Send us a postcard</h1>
       <div class="postcard">

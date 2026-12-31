@@ -219,15 +219,39 @@ dialog::backdrop { background: #2008188c; } dialog h2 { padding-right: 40px; }
 
 /* ---- Live background: three blurred, low-light photos that crossfade ---- */
 .live-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #2b1520; }
-.live-bg i { position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(6px) brightness(.65); opacity: 0; animation: crossfade 21s ease-in-out infinite; }
+.live-bg i { position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(3px) brightness(.85); opacity: 0; animation: crossfade 21s ease-in-out infinite; }
 .live-bg i:nth-child(1) { animation-delay: -2.1s; }
 .live-bg i:nth-child(2) { animation-delay: 4.9s; }
 .live-bg i:nth-child(3) { animation-delay: 11.9s; }
 @keyframes crossfade { 0% { opacity: 0; transform: scale(1); } 10%, 33.33% { opacity: 1; } 43.33% { opacity: 0; transform: scale(1.08); } 100% { opacity: 0; transform: scale(1); } }
 /* see-through tints keep the text in front */
-.screen { background: color-mix(in srgb, var(--cream) 70%, transparent); }
-#shop { background: repeating-linear-gradient(90deg, transparent 0 46px, #ffffff0d 46px 92px), color-mix(in srgb, var(--cream) 70%, transparent); }
+.screen { background: color-mix(in srgb, var(--cream) 45%, transparent); }
+#shop { background: repeating-linear-gradient(90deg, transparent 0 46px, #ffffff0d 46px 92px), color-mix(in srgb, var(--cream) 45%, transparent); }
 .site-header { background: color-mix(in srgb, var(--paper) 88%, transparent); }
 .dock { background: color-mix(in srgb, var(--paper) 88%, transparent); align-self: center; border-radius: 99px; margin: 4px 0; padding: 4px 8px; }
 @media (prefers-reduced-motion: reduce) { .live-bg i:first-child { opacity: 1; } }
 .screen { --muted: color-mix(in srgb, var(--brown) 85%, var(--cream)); }
+
+/* ---- Delivery bike ---- */
+.road { height: 76px; flex-shrink: 0; width: 100%; }
+.road a.rider { position: absolute; left: -270px; top: 0; width: 260px; display: flex; flex-direction: column; align-items: center; animation: drive 26s linear infinite; animation-delay: -9s; }
+.road a.rider:hover, .road a.rider:focus-visible { animation-play-state: paused; }
+.rider .bike { position: relative; display: block; font-size: 50px; line-height: 1; padding: 4px 4px 0 14px; }
+.rider em { display: block; font-style: normal; transform: scaleX(-1); }
+.rider b { position: absolute; left: 0; top: 2px; font-size: 28px; }
+.rider small { background: var(--brown); color: var(--paper); border-radius: 99px; padding: 1px 12px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+@media (max-width: 699px) { .road { height: 66px; } .rider .bike { font-size: 42px; } .rider b { font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { .road { display: block; } .road a.rider { position: static; margin: 0 auto; } }
+.delivery-form { width: min(680px, 100%); background: color-mix(in srgb, var(--paper) 94%, transparent); border-radius: 24px; padding: 22px; }
+/* clearer photos, so text gets its own backing */
+.shop-sign, .screen > h1, .menu-note, .thing, .builder form, .cake-stage, #orderStep, .actions + .result, #noResults { background: color-mix(in srgb, var(--paper) 90%, transparent); border-radius: 22px; }
+.shop-sign { padding: 8px 24px 2px; margin-bottom: 2vh; } .shop-sign p { margin-bottom: 8px; }
+.screen > h1 { padding: 2px 24px 6px; } .menu-note { padding: 2px 16px; }
+.builder form, .cake-stage, #orderStep { padding: 14px; }
+.menu-tools { background: color-mix(in srgb, var(--paper) 90%, transparent); border-radius: 22px; padding: 8px; }
+#story > .actions .button:not(.button-dark) { background: var(--paper); }
+@media (min-width: 700px) and (max-height: 760px) { #shop { padding-top: 46px; } .shop-sign { margin-bottom: 0; } .thing svg { max-height: 19vh; } .counter { padding-bottom: 6px; } .road { height: 72px; } }
+.road, .road span { flex-shrink: 0; }
+.road { height: 80px; } .rider .bike { font-size: 46px; }
+@media (min-width: 700px) and (max-height: 760px) { .road { height: 80px; } .thing svg { max-height: 17vh; } .mascot button { width: 52px; } .bubble { padding: 5px 14px; } }
+@media (max-width: 699px) { .road { height: 72px; } .rider .bike { font-size: 40px; } .thing svg { max-height: 8.5vh; } .thing strong { font-size: 17px; } .thing span { display: none; } .shop-sign { margin-bottom: 8px; } .shop-sign p { font-size: 13px; margin-bottom: 4px; } .mascot button { width: 44px; } .bubble { padding: 5px 12px; font-size: 13px; } .counter { padding-bottom: 4px; border-bottom-width: 10px; } }

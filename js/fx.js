@@ -34,7 +34,10 @@ $("#shop h1").textContent = `${hour < 12 ? "Good morning" : hour < 17 ? "Good af
 /* Twinkling lights, oven steam and a delivery scooter */
 $("#shop").append(el("div", { className: "lights", ariaHidden: "true" }, ...Array.from({ length: 18 }, () => el("i"))));
 $('.thing[href="#design"]').append(el("div", { className: "steam", ariaHidden: "true" }, el("i"), el("i"), el("i")));
-$(".counter").after(el("div", { className: "road", ariaHidden: "true" }, el("span", {}, el("b", { textContent: "🎂" }), el("em", { textContent: "🛵" }))));
+$(".counter").after(el("div", { className: "road" },
+  el("a", { className: "rider", href: "#deliver" },
+    el("span", { className: "bike", ariaHidden: "true" }, el("em", { textContent: "🛵" }), el("b", { textContent: "🎂" })),
+    el("small", { textContent: "Click me to add delivery details" }))));
 
 /* Balloons to pop */
 ["var(--rose)", "var(--pop)", "#7ba6e0"].forEach((colour, i) => {
@@ -69,12 +72,13 @@ $("#cakeForm").addEventListener("submit", () => {
 });
 
 /* Cherry hunt: one hides in each room */
+const rooms = screens.filter((s) => s.id !== "deliver");
 let found = [];
-try { found = JSON.parse(store.get("sessionStorage", "jv-cherries") || "[]").filter((id) => screens.some((s) => s.id === id)); } catch { found = []; }
+try { found = JSON.parse(store.get("sessionStorage", "jv-cherries") || "[]").filter((id) => rooms.some((s) => s.id === id)); } catch { found = []; }
 const score = el("div", { className: "score", role: "status" });
 $("#stage").append(score);
-const showScore = () => (score.textContent = `🍒 ${found.length} of ${screens.length}`);
-screens.forEach((screen) => {
+const showScore = () => (score.textContent = `🍒 ${found.length} of ${rooms.length}`);
+rooms.forEach((screen) => {
   if (found.includes(screen.id)) return;
   const cherry = el("button", { type: "button", className: "cherry at-" + screen.id, textContent: "🍒", ariaLabel: "Hidden cherry" });
   cherry.addEventListener("click", () => {
@@ -84,7 +88,7 @@ screens.forEach((screen) => {
     found.push(screen.id);
     store.set("sessionStorage", "jv-cherries", JSON.stringify(found));
     showScore();
-    if (found.length < screens.length) return toast(`Cherry found! ${screens.length - found.length} to go`);
+    if (found.length < rooms.length) return toast(`Cherry found! ${rooms.length - found.length} to go`);
     toast("You found every cherry. Sweet work!");
     for (let i = 0; i < 6; i++) setTimeout(() => burst(rand(0.1, 0.9) * innerWidth, rand(0.2, 0.7) * innerHeight, 22, 140, ["🍒", "🎉", "🎊", "✨"]), i * 250);
   });
@@ -94,3 +98,31 @@ showScore();
 
 /* Live background */
 $$(".live-bg i").forEach((layer, i) => { if (BACKGROUNDS[i]) layer.style.backgroundImage = `url("${BACKGROUNDS[i]}")`; });
+
+/* Delivery details: remembered for this visit and copied into checkout */
+const deliveryForm = $("#deliveryForm");
+deliveryForm.elements.Slot.replaceChildren(new Option("Choose a slot", ""), ...CONFIG.timeSlots.map((t) => new Option(t)));
+let delivery = null;
+try { delivery = JSON.parse(store.get("sessionStorage", "jv-delivery") || "null"); } catch { delivery = null; }
+if (delivery) Object.entries(delivery).forEach(([k, v]) => { if (deliveryForm.elements[k]) deliveryForm.elements[k].value = v; });
+const chooseDelivery = () => { $("input[name=method][value=Delivery]").checked = true; renderCart(); };
+if (delivery) chooseDelivery();
+deliveryForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  delivery = Object.fromEntries(new FormData(deliveryForm));
+  store.set("sessionStorage", "jv-delivery", JSON.stringify(delivery));
+  chooseDelivery();
+  $(".result", deliveryForm).replaceChildren(el("p", { textContent: "Delivery details saved." }), el("a", { href: "#menu", textContent: "Choose your treats" }));
+  toast("Delivery details saved");
+});
+$("#toCheckout").addEventListener("click", () => {
+  if (!delivery || method() !== "Delivery") return;
+  const f = $("#checkoutForm").elements;
+  f.Name.value = delivery.Name;
+  f.Mobile.value = delivery.Mobile;
+  f.Address.value = delivery.Address + (delivery.Landmark ? `, near ${delivery.Landmark}` : "");
+  f.PIN.value = delivery.PIN;
+  f.Date.value = delivery.Date;
+  f.Time.value = delivery.Slot;
+  f.Notes.value = delivery.Instructions;
+});
